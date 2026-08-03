@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-08-03T18:28:36.211Z",
+  "updated_at": "2026-08-03T18:36:17.303Z",
   "open_positions": [
     {
       "op_number": 4,
@@ -11,6 +11,17 @@
       "apalancamiento": 5,
       "tamano_usd": 500,
       "fecha_entrada": "2026-08-03T18:27:00.000Z"
+    },
+    {
+      "op_number": 5,
+      "par": "BTC/USDT",
+      "direccion": "SHORT",
+      "timeframe": "4H",
+      "entrada": 62800,
+      "stop_loss": 63500,
+      "apalancamiento": 5,
+      "tamano_usd": 500,
+      "fecha_entrada": "2026-08-03T18:36:00.000Z"
     }
   ]
 }
