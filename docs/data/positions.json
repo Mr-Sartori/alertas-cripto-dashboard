@@ -1,16 +1,16 @@
 {
-  "updated_at": "2026-08-03T18:25:20.034Z",
+  "updated_at": "2026-08-03T18:27:16.661Z",
   "open_positions": [
     {
       "op_number": 4,
-      "par": "SOL/USDT",
+      "par": "BTC/USDT",
       "direccion": "SHORT",
       "timeframe": "4H",
-      "entrada": 74,
-      "stop_loss": 76,
+      "entrada": 62800,
+      "stop_loss": 63500,
       "apalancamiento": 5,
-      "tamano_usd": 250,
-      "fecha_entrada": "2026-08-03T18:19:00.000Z"
+      "tamano_usd": 500,
+      "fecha_entrada": "2026-08-03T18:27:00.000Z"
     }
   ]
 }
