@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard — Alertas Cripto</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap');
+
+  :root{
+    --bg-0:#0B0D0F; --bg-1:#13161A; --bg-2:#1A1E23; --bg-3:#222730;
+    --line:#2A2F38; --line-soft:#1E2228;
+    --text-0:#ECEEF1; --text-1:#9BA3AF; --text-2:#5F6873;
+    --amber:#F0A839; --amber-dim:#7A5A22;
+    --green:#3DDC97; --green-dim:#1B4734;
+    --red:#FF5C5C; --red-dim:#4A1F22;
+    --blue:#5B9FE3;
+    --mono:'JetBrains Mono', monospace; --sans:'Inter', sans-serif;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html,body{ background:var(--bg-0); color:var(--text-0); font-family:var(--sans); min-height:100vh; -webkit-font-smoothing:antialiased; }
+  body{ background-image: radial-gradient(circle at 15% 0%, rgba(240,168,57,0.05), transparent 45%), radial-gradient(circle at 85% 100%, rgba(61,220,151,0.04), transparent 45%); }
+  .wrap{ max-width:1080px; margin:0 auto; padding:28px 20px 80px; }
+
+  header{ display:flex; align-items:flex-start; justify-content:space-between; gap:16px; margin-bottom:26px; padding-bottom:18px; border-bottom:1px solid var(--line); flex-wrap:wrap; }
+  .brand{ display:flex; align-items:center; gap:12px; }
+  .brand-mark{ width:38px; height:38px; border-radius:9px; background:linear-gradient(140deg, var(--amber), #c9810f); display:flex; align-items:center; justify-content:center; font-family:var(--mono); font-weight:700; font-size:14px; color:#1a1206; flex-shrink:0; }
+  .brand-text h1{ font-size:16px; font-weight:700; letter-spacing:0.01em; }
+  .brand-text p{ font-size:11.5px; color:var(--text-2); font-family:var(--mono); margin-top:1px; }
+  .updated{ font-family:var(--mono); font-size:11px; color:var(--text-1); text-align:right; }
+  .updated .dot{ display:inline-block; width:7px; height:7px; border-radius:50%; background:var(--green); margin-right:6px; }
+  .updated .dot.stale{ background:var(--red); }
+
+  .stats-row{ display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-bottom:26px; }
+  @media (max-width:720px){ .stats-row{ grid-template-columns:repeat(2,1fr); } }
+  .stat-card{ background:var(--bg-1); border:1px solid var(--line); border-radius:12px; padding:14px 16px; }
+  .stat-card .label{ font-size:10.5px; color:var(--text-2); text-transform:uppercase; letter-spacing:0.05em; margin-bottom:6px; }
+  .stat-card .value{ font-family:var(--mono); font-size:22px; font-weight:700; color:var(--text-0); }
+  .stat-card .value.amber{ color:var(--amber); } .stat-card .value.green{ color:var(--green); } .stat-card .value.red{ color:var(--red); }
+
+  section{ margin-bottom:30px; }
+  .section-head{ display:flex; align-items:center; gap:8px; margin-bottom:14px; }
+  .section-head .idx{ font-family:var(--mono); font-size:10.5px; color:var(--amber); background:rgba(240,168,57,0.1); border:1px solid var(--amber-dim); border-radius:5px; padding:2px 6px; letter-spacing:0.04em; }
+  .section-head h2{ font-size:14px; font-weight:600; letter-spacing:0.01em; }
+
+  .cards{ display:grid; grid-template-columns:repeat(auto-fill, minmax(280px,1fr)); gap:12px; }
+  .card{ background:var(--bg-1); border:1px solid var(--line); border-radius:12px; padding:14px 16px; }
+  .card-top{ display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; }
+  .symbol{ font-family:var(--mono); font-weight:700; font-size:14px; }
+  .badge{ font-family:var(--mono); font-size:10px; font-weight:700; padding:3px 8px; border-radius:6px; letter-spacing:0.03em; }
+  .badge.long{ background:var(--green-dim); color:var(--green); } .badge.short{ background:var(--red-dim); color:var(--red); }
+  .card-row{ display:flex; justify-content:space-between; font-size:12px; padding:4px 0; color:var(--text-1); }
+  .card-row span.v{ font-family:var(--mono); color:var(--text-0); }
+
+  .empty{ font-size:12.5px; color:var(--text-2); font-style:italic; padding:14px 0; }
+
+  table{ width:100%; border-collapse:collapse; font-size:12.5px; }
+  th{ font-size:10px; text-transform:uppercase; letter-spacing:0.05em; color:var(--text-2); text-align:left; padding:8px 10px; border-bottom:1px solid var(--line); }
+  td{ padding:9px 10px; border-bottom:1px solid var(--line-soft); font-family:var(--mono); }
+  tr:hover td{ background:var(--bg-2); }
+  .imp-alta{ color:var(--red); } .imp-media{ color:var(--amber); } .imp-baja{ color:var(--text-2); }
+  .impacto-pos{ color:var(--green); } .impacto-neg{ color:var(--red); }
+  .tabs{ display:flex; gap:8px; margin-bottom:14px; }
+  .tab-btn{ border:1px solid var(--line); background:var(--bg-2); color:var(--text-1); font-family:var(--sans); font-size:12px; font-weight:600; padding:7px 14px; border-radius:8px; cursor:pointer; }
+  .tab-btn.active{ background:var(--amber); color:#1a1206; border-color:var(--amber); }
+  .tab-panel{ display:none; } .tab-panel.active{ display:block; }
+
+  footer{ margin-top:24px; padding-top:16px; border-top:1px solid var(--line-soft); font-size:10.5px; color:var(--text-2); text-align:center; line-height:1.6; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <div class="brand-mark">₿</div>
+      <div class="brand-text">
+        <h1>Dashboard — Alertas Cripto</h1>
+        <p>Alertas · Posiciones · Calendario macro</p>
+      </div>
+    </div>
+    <div class="updated" id="updated"><span class="dot" id="updatedDot"></span><span id="updatedText">Cargando...</span></div>
+  </header>
+
+  <div class="stats-row">
+    <div class="stat-card"><div class="label">Alertas activas</div><div class="value amber" id="statAlertasActivas">—</div></div>
+    <div class="stat-card"><div class="label">Posiciones abiertas</div><div class="value amber" id="statPosiciones">—</div></div>
+    <div class="stat-card"><div class="label">Eventos macro hoy</div><div class="value" id="statMacroHoy">—</div></div>
+    <div class="stat-card"><div class="label">Últimas cerradas</div><div class="value" id="statCerradas">—</div></div>
+  </div>
+
+  <section>
+    <div class="section-head"><span class="idx">►</span><h2>Alertas activas</h2></div>
+    <div class="cards" id="alertasActivas"><div class="empty">Cargando…</div></div>
+  </section>
+
+  <section>
+    <div class="section-head"><span class="idx">►</span><h2>Posiciones abiertas</h2></div>
+    <div class="cards" id="posicionesAbiertas"><div class="empty">Cargando…</div></div>
+  </section>
+
+  <section>
+    <div class="section-head"><span class="idx">►</span><h2>Calendario macroeconómico</h2></div>
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="hoy">Hoy</button>
+      <button class="tab-btn" data-tab="semana">Esta semana</button>
+    </div>
+    <div class="tab-panel active" id="tab-hoy">
+      <table>
+        <thead><tr><th>Hora UTC</th><th>Evento</th><th>País</th><th>Importancia</th><th>Real / Esperado</th><th>Impacto</th></tr></thead>
+        <tbody id="macroHoyBody"></tbody>
+      </table>
+      <div class="empty" id="macroHoyEmpty" style="display:none;">Sin eventos relevantes hoy.</div>
+    </div>
+    <div class="tab-panel" id="tab-semana">
+      <table>
+        <thead><tr><th>Fecha</th><th>Hora UTC</th><th>Evento</th><th>País</th><th>Importancia</th></tr></thead>
+        <tbody id="macroSemanaBody"></tbody>
+      </table>
+      <div class="empty" id="macroSemanaEmpty" style="display:none;">Sin eventos de importancia MEDIA/ALTA esta semana.</div>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-head"><span class="idx">►</span><h2>Últimas operaciones cerradas</h2></div>
+    <table>
+      <thead><tr><th>Symbol</th><th>Dirección</th><th>Resultado</th><th>R</th><th>Fecha</th></tr></thead>
+      <tbody id="cerradasBody"></tbody>
+    </table>
+    <div class="empty" id="cerradasEmpty" style="display:none;">Todavía no hay operaciones cerradas registradas.</div>
+  </section>
+
+  <footer>
+    Este dashboard se actualiza una vez por día desde el bot (alertas + macro) y cuando cerrás/abrís una operación desde la calculadora (posiciones).<br>
+    No refleja precios en vivo — es un resumen, no una plataforma de trading.
+  </footer>
+</div>
+
+<script>
+(function(){
+  const $ = id => document.getElementById(id);
+
+  function fmtFecha(iso){
+    if(!iso) return '—';
+    try{
+      const d = new Date(iso);
+      return d.toLocaleString('es-AR', {day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit'});
+    }catch(e){ return iso; }
+  }
+  function fmtHora(iso){
+    if(!iso || iso.length < 16) return '—';
+    return iso.substring(11,16);
+  }
+  function fmtFechaCorta(iso){
+    if(!iso || iso.length < 10) return '—';
+    const [y,m,d] = iso.substring(0,10).split('-');
+    return `${d}/${m}`;
+  }
+  function impClass(imp){
+    return imp === 'ALTA' ? 'imp-alta' : imp === 'MEDIA' ? 'imp-media' : 'imp-baja';
+  }
+
+  async function cargarJSON(path){
+    try{
+      const resp = await fetch(path + '?t=' + Date.now());
+      if(!resp.ok) return null;
+      return await resp.json();
+    }catch(e){ return null; }
+  }
+
+  function renderAlertasActivas(alertas){
+    const cont = $('alertasActivas');
+    const activas = (alertas && alertas.activas) || [];
+    $('statAlertasActivas').textContent = activas.length;
+    if(activas.length === 0){ cont.innerHTML = '<div class="empty">No hay alertas activas ahora mismo.</div>'; return; }
+    cont.innerHTML = activas.map(a => `
+      <div class="card">
+        <div class="card-top">
+          <span class="symbol">${a.symbol || '—'}</span>
+          <span class="badge ${(a.direccion||'').toLowerCase()==='long'?'long':'short'}">${a.direccion || '—'}</span>
+        </div>
+        <div class="card-row"><span>Target</span><span class="v">${a.target ?? '—'}</span></div>
+        <div class="card-row"><span>Stop-loss</span><span class="v">${a.stop_loss ?? '—'}</span></div>
+        <div class="card-row"><span>Detectada</span><span class="v">${fmtFecha(a.timestamp)}</span></div>
+      </div>
+    `).join('');
+  }
+
+  function renderCerradas(alertas){
+    const body = $('cerradasBody');
+    const cerradas = (alertas && alertas.recientes_cerradas) || [];
+    $('statCerradas').textContent = cerradas.length;
+    if(cerradas.length === 0){ $('cerradasEmpty').style.display='block'; body.innerHTML=''; return; }
+    $('cerradasEmpty').style.display='none';
+    body.innerHTML = cerradas.map(a => {
+      const ganadora = (a.estado||'').toLowerCase().includes('gan');
+      return `<tr>
+        <td>${a.symbol || '—'}</td>
+        <td>${a.direccion || '—'}</td>
+        <td class="${ganadora?'impacto-pos':'impacto-neg'}">${a.estado || '—'}</td>
+        <td class="${ganadora?'impacto-pos':'impacto-neg'}">${a.r_multiplo != null ? a.r_multiplo.toFixed(2)+'R' : '—'}</td>
+        <td>${fmtFecha(a.timestamp)}</td>
+      </tr>`;
+    }).join('');
+  }
+
+  function renderMacro(macro){
+    const hoy = (macro && macro.today) || [];
+    const semana = (macro && macro.week) || [];
+    $('statMacroHoy').textContent = hoy.length;
+
+    if(hoy.length === 0){ $('macroHoyEmpty').style.display='block'; $('macroHoyBody').innerHTML=''; }
+    else {
+      $('macroHoyEmpty').style.display='none';
+      $('macroHoyBody').innerHTML = hoy.map(e => {
+        const s = e.sorpresa;
+        const impClassImpacto = s ? (s.impacto_cripto && s.impacto_cripto.startsWith('POSITIVO') ? 'impacto-pos' : s.impacto_cripto && s.impacto_cripto.startsWith('NEGATIVO') ? 'impacto-neg' : '') : '';
+        return `<tr>
+          <td>${fmtHora(e.fecha)}</td>
+          <td style="font-family:var(--sans)">${e.evento || '—'}${e.interferencia_tecnica ? ' ⚡' : ''}</td>
+          <td>${e.pais_nombre || '—'}</td>
+          <td class="${impClass(e.importancia)}">${e.importancia || '—'}</td>
+          <td>${e.actual ?? '—'} / ${e.forecast ?? '—'}</td>
+          <td class="${impClassImpacto}">${s ? s.impacto_cripto : '—'}</td>
+        </tr>`;
+      }).join('');
+    }
+
+    if(semana.length === 0){ $('macroSemanaEmpty').style.display='block'; $('macroSemanaBody').innerHTML=''; }
+    else {
+      $('macroSemanaEmpty').style.display='none';
+      $('macroSemanaBody').innerHTML = semana.map(e => `<tr>
+        <td>${fmtFechaCorta(e.fecha)}</td>
+        <td>${fmtHora(e.fecha)}</td>
+        <td style="font-family:var(--sans)">${e.evento || '—'}</td>
+        <td>${e.pais_nombre || '—'}</td>
+        <td class="${impClass(e.importancia)}">${e.importancia || '—'}</td>
+      </tr>`).join('');
+    }
+  }
+
+  function renderPosiciones(posiciones){
+    const cont = $('posicionesAbiertas');
+    const abiertas = (posiciones && posiciones.open_positions) || [];
+    $('statPosiciones').textContent = abiertas.length;
+    if(abiertas.length === 0){ cont.innerHTML = '<div class="empty">No hay posiciones abiertas cargadas. Se sincronizan desde la calculadora HTML.</div>'; return; }
+    cont.innerHTML = abiertas.map(p => `
+      <div class="card">
+        <div class="card-top">
+          <span class="symbol">${p.par || '—'}</span>
+          <span class="badge ${(p.direccion||'').toLowerCase()==='long'?'long':'short'}">${p.direccion || '—'}</span>
+        </div>
+        <div class="card-row"><span>Entrada</span><span class="v">${p.entrada ?? '—'}</span></div>
+        <div class="card-row"><span>Stop-loss</span><span class="v">${p.stop_loss ?? '—'}</span></div>
+        <div class="card-row"><span>Tamaño</span><span class="v">$${p.tamano_usd ?? '—'}</span></div>
+        <div class="card-row"><span>Apalanc.</span><span class="v">x${p.apalancamiento ?? '—'}</span></div>
+        <div class="card-row"><span>Abierta</span><span class="v">${fmtFecha(p.fecha_entrada)}</span></div>
+      </div>
+    `).join('');
+  }
+
+  function marcarActualizacion(dashboardData){
+    const el = $('updatedText'); const dot = $('updatedDot');
+    if(!dashboardData || !dashboardData.generado_en){
+      el.textContent = 'Sin datos todavía';
+      dot.classList.add('stale');
+      return;
+    }
+    const generado = new Date(dashboardData.generado_en);
+    const horasDesde = (Date.now() - generado.getTime()) / 3600000;
+    el.textContent = 'Actualizado ' + fmtFecha(dashboardData.generado_en) + ' (ARG)';
+    if(horasDesde > 30) dot.classList.add('stale'); // más de un día sin actualizar
+  }
+
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+      document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+      btn.classList.add('active');
+      $('tab-' + btn.dataset.tab).classList.add('active');
+    });
+  });
+
+  (async function init(){
+    const [dashboardData, posicionesData] = await Promise.all([
+      cargarJSON('data/dashboard.json'),
+      cargarJSON('data/positions.json'),
+    ]);
+
+    marcarActualizacion(dashboardData);
+    renderAlertasActivas(dashboardData ? dashboardData.alertas : null);
+    renderCerradas(dashboardData ? dashboardData.alertas : null);
+    renderMacro(dashboardData ? dashboardData.macro : null);
+    renderPosiciones(posicionesData);
+  })();
+})();
+</script>
+</body>
+</html>
